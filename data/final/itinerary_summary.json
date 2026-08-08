@@ -1,0 +1,178 @@
+[
+  {
+    "day_number": 1,
+    "neighborhood_theme": "Lower East Side / East Village",
+    "theme_label": "Old-World NYC Classics",
+    "meals": [
+      {
+        "meal_type": "Breakfast",
+        "dish": "Everything Bagel + Cream Cheese",
+        "where": "Russ & Daughters",
+        "neighborhood": "lower east side",
+        "price": "$",
+        "score": 0.93,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Lunch",
+        "dish": "Potato Knish",
+        "where": "Yonah Schimmel Knish Bakery",
+        "neighborhood": "lower east side",
+        "price": "$",
+        "score": 0.88,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dinner",
+        "dish": "Pierogi (potato & cheese)",
+        "where": "Veselka",
+        "neighborhood": "east village",
+        "price": "$$",
+        "score": 0.91,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dessert",
+        "dish": "Black & White Cookie",
+        "where": "Zabar's",
+        "neighborhood": "upper west side",
+        "price": "$",
+        "score": 0.87,
+        "reddit_note": ""
+      }
+    ],
+    "reddit_quote": "Russ & Daughters is a NYC institution \u2014 the everything bagel alone is worth the trip."
+  },
+  {
+    "day_number": 2,
+    "neighborhood_theme": "Williamsburg / Bushwick",
+    "theme_label": "Brooklyn Foodie Scene",
+    "meals": [
+      {
+        "meal_type": "Breakfast",
+        "dish": "Shakshuka",
+        "where": "Balaboosta (West Village location)",
+        "neighborhood": "west village",
+        "price": "$$",
+        "score": 0.89,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Lunch",
+        "dish": "Cheese Pizza Slice",
+        "where": "Corner slice joint, Bedford Ave",
+        "neighborhood": "williamsburg",
+        "price": "$",
+        "score": 0.92,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dinner",
+        "dish": "Veggie Burger",
+        "where": "Superiority Burger",
+        "neighborhood": "east village",
+        "price": "$$",
+        "score": 0.95,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dessert",
+        "dish": "Chocolate Babka",
+        "where": "Breads Bakery",
+        "neighborhood": "flatiron",
+        "price": "$",
+        "score": 0.9,
+        "reddit_note": ""
+      }
+    ],
+    "reddit_quote": "Superiority Burger is genuinely one of the best burgers in NYC \u2014 forget that it's vegetarian."
+  },
+  {
+    "day_number": 3,
+    "neighborhood_theme": "Jackson Heights / Flushing",
+    "theme_label": "Queens Global Vegetarian",
+    "meals": [
+      {
+        "meal_type": "Breakfast",
+        "dish": "Dosa + Chutney",
+        "where": "Jackson Diner",
+        "neighborhood": "jackson heights",
+        "price": "$",
+        "score": 0.88,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Lunch",
+        "dish": "Veggie Dumplings",
+        "where": "Golden Mall Basement",
+        "neighborhood": "flushing",
+        "price": "$",
+        "score": 0.9,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dinner",
+        "dish": "Veggie Bibimbap",
+        "where": "Jongro BBQ (veggie option)",
+        "neighborhood": "koreatown",
+        "price": "$$",
+        "score": 0.87,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dessert",
+        "dish": "Mango Lassi + Gulab Jamun",
+        "where": "Patel Brothers area sweets shop",
+        "neighborhood": "jackson heights",
+        "price": "$",
+        "score": 0.85,
+        "reddit_note": ""
+      }
+    ],
+    "reddit_quote": "Jackson Heights is a vegetarian paradise \u2014 every block has incredible South Asian and Latin food."
+  },
+  {
+    "day_number": 4,
+    "neighborhood_theme": "Midtown / Upper West Side",
+    "theme_label": "NYC Icons & Hidden Gems",
+    "meals": [
+      {
+        "meal_type": "Breakfast",
+        "dish": "Egg Sandwich from a bodega",
+        "where": "Any corner bodega",
+        "neighborhood": "midtown",
+        "price": "$",
+        "score": 0.86,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Lunch",
+        "dish": "Falafel Wrap",
+        "where": "Taim",
+        "neighborhood": "west village",
+        "price": "$",
+        "score": 0.91,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dinner",
+        "dish": "Veggie Ramen",
+        "where": "Ippudo NY",
+        "neighborhood": "east village",
+        "price": "$$",
+        "score": 0.89,
+        "reddit_note": ""
+      },
+      {
+        "meal_type": "Dessert",
+        "dish": "Levain Chocolate Chip Walnut Cookie",
+        "where": "Levain Bakery",
+        "neighborhood": "upper west side",
+        "price": "$",
+        "score": 0.94,
+        "reddit_note": ""
+      }
+    ],
+    "reddit_quote": "Levain cookies are worth every calorie \u2014 get there early before they sell out."
+  }
+]

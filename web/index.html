@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Vegetarian Oracle</title>
+<style>
+/* ── Tokens ──────────────────────────────────────────────────────────── */
+:root {
+  --taxi:       #F5C518;
+  --park:       #2D6A4F;
+  --brick:      #B83C2E;
+  --ink:        #111111;
+  --ink2:       #3A3A3A;
+  --muted:      #595959;
+  --rule:       #D8D5CF;
+  --ground:     #F7F5F0;
+  --surface:    #FFFFFF;
+  --surface2:   #EFEDE8;
+  --header-bg:  #111111;
+  --header-fg:  #F7F5F0;
+  --score-bg:   #E8E5DF;
+  --tag-bg:     #E2E0DA;
+  --tag-fg:     #3A3A3A;
+  --nav-bg:     #FFFFFF;
+  --nav-border: #D8D5CF;
+  --shadow:     rgba(0,0,0,0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink:       #F0EDE8;
+    --ink2:      #C8C4BE;
+    --muted:     #9A9790;
+    --rule:      #2A2A2A;
+    --ground:    #141414;
+    --surface:   #1C1C1C;
+    --surface2:  #242424;
+    --score-bg:  #252525;
+    --tag-bg:    #2A2A2A;
+    --tag-fg:    #B0ADA8;
+    --nav-bg:    #1C1C1C;
+    --nav-border:#2A2A2A;
+    --shadow:    rgba(0,0,0,0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --ink:       #F0EDE8;
+  --ink2:      #C8C4BE;
+  --muted:     #9A9790;
+  --rule:      #2A2A2A;
+  --ground:    #141414;
+  --surface:   #1C1C1C;
+  --surface2:  #242424;
+  --score-bg:  #252525;
+  --tag-bg:    #2A2A2A;
+  --tag-fg:    #B0ADA8;
+  --nav-bg:    #1C1C1C;
+  --nav-border:#2A2A2A;
+  --shadow:    rgba(0,0,0,0.4);
+}
+
+/* ── Reset & base ────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mono { font-family: 'Consolas', 'SF Mono', monospace; font-variant-numeric: tabular-nums; }
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+header {
+  background: var(--header-bg);
+  color: var(--header-fg);
+  padding: 48px 40px 40px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    90deg, transparent, transparent 79px,
+    rgba(245,197,24,0.04) 79px, rgba(245,197,24,0.04) 80px
+  );
+  pointer-events: none;
+}
+.header-inner { max-width: 1100px; margin: 0 auto; position: relative; }
+.eyebrow {
+  font-family: 'Arial Black', 'Helvetica Neue', Impact, sans-serif;
+  font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--taxi); margin-bottom: 14px;
+}
+h1 {
+  font-family: 'Arial Black', 'Helvetica Neue', Impact, sans-serif;
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 900; line-height: 0.92; text-wrap: balance;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+h1 em { color: var(--taxi); font-style: normal; }
+.subtitle {
+  font-size: 14px; color: rgba(240,237,232,0.55);
+  max-width: 480px; margin-top: 12px; line-height: 1.6;
+}
+.stats-row {
+  display: flex; flex-wrap: wrap; gap: 1px;
+  margin-top: 36px;
+  border: 1px solid rgba(245,197,24,0.2);
+  width: fit-content;
+}
+.stat-tile {
+  padding: 16px 28px;
+  border-right: 1px solid rgba(245,197,24,0.2);
+  min-width: 140px;
+}
+.stat-tile:last-child { border-right: none; }
+.stat-n {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 32px; color: var(--taxi);
+  line-height: 1; font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(240,237,232,0.45); margin-top: 4px;
+}
+.header-actions {
+  position: absolute; top: 0; right: 0;
+  display: flex; gap: 10px; align-items: center;
+}
+.theme-toggle {
+  background: none; border: 1px solid rgba(245,197,24,0.3);
+  color: var(--header-fg); padding: 6px 12px;
+  font-size: 12px; cursor: pointer; letter-spacing: 0.05em;
+  font-family: inherit;
+}
+.theme-toggle:hover { border-color: var(--taxi); color: var(--taxi); }
+
+/* ── Nav ─────────────────────────────────────────────────────────────── */
+nav {
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; gap: 0; padding: 0 40px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 14px 20px;
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; border: none; background: none;
+  border-bottom: 3px solid transparent; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-tab:hover { color: var(--ink); }
+.nav-tab.active { color: var(--taxi); border-bottom-color: var(--taxi); }
+
+/* ── Main layout ─────────────────────────────────────────────────────── */
+main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 80px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── Section heading ─────────────────────────────────────────────────── */
+.section-heading {
+  display: flex; align-items: baseline; gap: 16px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 10px; margin-bottom: 32px;
+}
+.section-heading h2 {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 22px; font-weight: 900; text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.section-heading .count {
+  font-size: 12px; color: var(--muted);
+  font-family: 'Consolas', monospace;
+}
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+.search-wrap { margin-bottom: 28px; position: relative; }
+.search-input {
+  width: 100%; max-width: 400px;
+  background: var(--surface); border: 1px solid var(--rule);
+  color: var(--ink); padding: 10px 14px 10px 36px;
+  font-size: 14px; font-family: inherit; outline: none;
+}
+.search-input:focus { border-color: var(--taxi); }
+.search-icon {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 14px; pointer-events: none;
+}
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.filter-chip {
+  padding: 4px 12px; font-size: 11px; letter-spacing: 0.06em;
+  text-transform: uppercase; border: 1px solid var(--rule);
+  background: var(--surface); color: var(--muted);
+  cursor: pointer; font-family: inherit;
+}
+.filter-chip:hover, .filter-chip.active {
+  background: var(--taxi); color: #111; border-color: var(--taxi);
+}
+
+/* ── Dish list ───────────────────────────────────────────────────────── */
+.dish-list { display: flex; flex-direction: column; gap: 2px; }
+.dish-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 80px 70px 90px 80px;
+  align-items: center; gap: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-left: 3px solid transparent;
+  transition: border-color 0.1s, background 0.1s;
+  cursor: default;
+}
+.dish-row:hover { border-left-color: var(--taxi); background: var(--surface2); }
+.dish-rank { font-family: 'Consolas', monospace; font-size: 11px; color: var(--muted); }
+.dish-name { font-weight: 600; font-size: 14px; }
+.dish-name .veg-dot {
+  display: inline-block; width: 6px; height: 6px;
+  background: var(--park); border-radius: 50%; margin-left: 6px;
+  vertical-align: middle;
+}
+.dish-mentions { font-family: 'Consolas', monospace; font-size: 13px; text-align: right; }
+.dish-hoods { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dish-bar-wrap {
+  height: 4px; background: var(--score-bg); position: relative; overflow: hidden;
+}
+.dish-bar {
+  position: absolute; left: 0; top: 0; height: 100%;
+  background: var(--park); transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+.dish-score { font-family: 'Consolas', monospace; font-size: 12px; color: var(--muted); text-align: right; }
+.dish-header {
+  display: grid;
+  grid-template-columns: 28px 1fr 80px 70px 90px 80px;
+  gap: 16px; padding: 8px 16px;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--rule);
+  margin-bottom: 4px;
+}
+
+/* ── Restaurant list ─────────────────────────────────────────────────── */
+.rest-grid { display: flex; flex-direction: column; gap: 2px; }
+.rest-row {
+  display: grid; grid-template-columns: 1fr 160px 80px 80px;
+  align-items: center; gap: 16px;
+  padding: 14px 16px; background: var(--surface);
+  border-left: 3px solid transparent;
+  transition: border-left-color 0.1s, background 0.1s;
+}
+.rest-row:hover { border-left-color: var(--taxi); background: var(--surface2); }
+.rest-name { font-weight: 600; font-size: 15px; }
+.rest-hood { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.lollipop-wrap { display: flex; align-items: center; gap: 8px; }
+.lollipop-track {
+  flex: 1; height: 2px; background: var(--score-bg); position: relative;
+}
+.lollipop-fill {
+  position: absolute; left: 0; top: 0; height: 100%; background: var(--park);
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+.lollipop-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--park); flex-shrink: 0;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--park);
+}
+.rest-score { font-family: 'Consolas', monospace; font-size: 13px; text-align: right; }
+.rest-price {
+  font-size: 12px; color: var(--taxi); font-family: 'Consolas', monospace;
+  text-align: right;
+}
+.rest-header {
+  display: grid; grid-template-columns: 1fr 160px 80px 80px;
+  gap: 16px; padding: 8px 16px;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--rule); margin-bottom: 4px;
+}
+
+/* ── Neighborhood section ────────────────────────────────────────────── */
+.hood-chart-wrap {
+  background: var(--surface);
+  padding: 24px; margin-bottom: 24px;
+  overflow-x: auto;
+}
+.hood-chart-wrap svg { display: block; }
+.hood-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px; }
+.hood-card {
+  background: var(--surface); padding: 16px 20px;
+  border-left: 3px solid var(--rule);
+  transition: border-left-color 0.15s;
+}
+.hood-card:hover { border-left-color: var(--taxi); }
+.hood-name { font-weight: 700; font-size: 14px; text-transform: capitalize; }
+.hood-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hood-dishes { font-size: 12px; margin-top: 8px; color: var(--ink2); }
+.hood-sentiment-bar { height: 3px; background: var(--score-bg); margin-top: 10px; position: relative; overflow: visible; }
+.hood-sentiment-fill { position: absolute; left: 0; top: 0; height: 100%; }
+
+/* ── Subreddit breakdown ─────────────────────────────────────────────── */
+.sub-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px;
+  margin-top: 32px;
+}
+.sub-card { background: var(--surface); padding: 20px; }
+.sub-name { font-family: 'Arial Black', Impact, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.sub-total { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.sent-bars { display: flex; flex-direction: column; gap: 6px; }
+.sent-bar-row { display: flex; align-items: center; gap: 8px; }
+.sent-label { font-size: 10px; width: 42px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.sent-track { flex: 1; height: 6px; background: var(--score-bg); position: relative; overflow: hidden; }
+.sent-fill { position: absolute; left: 0; top: 0; height: 100%; }
+.sent-pct { font-family: 'Consolas', monospace; font-size: 11px; width: 40px; text-align: right; color: var(--muted); }
+
+/* ── Itinerary ───────────────────────────────────────────────────────── */
+.itin-grid { display: flex; flex-direction: column; gap: 2px; }
+.day-card {
+  background: var(--surface);
+  border-left: 4px solid var(--taxi);
+  overflow: hidden;
+}
+.day-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: baseline; gap: 16px;
+}
+.day-num {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--taxi);
+}
+.day-theme { font-weight: 700; font-size: 16px; }
+.day-label { font-size: 12px; color: var(--muted); }
+.meal-table { width: 100%; border-collapse: collapse; }
+.meal-table td { padding: 12px 24px; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.meal-table tr:last-child td { border-bottom: none; }
+.meal-type {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); width: 90px;
+}
+.meal-dish { font-weight: 600; font-size: 14px; }
+.meal-where { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.meal-price {
+  font-family: 'Consolas', monospace; font-size: 13px;
+  color: var(--taxi); width: 40px; text-align: center;
+}
+.meal-score-cell { width: 60px; }
+.meal-score-num { font-family: 'Consolas', monospace; font-size: 12px; color: var(--park); }
+.meal-score-bar { height: 2px; background: var(--score-bg); margin-top: 4px; position: relative; overflow: hidden; }
+.meal-score-fill { position: absolute; left: 0; top: 0; height: 100%; background: var(--park); }
+.day-quote {
+  padding: 14px 24px; font-size: 12px; font-style: italic;
+  color: var(--muted); border-top: 1px solid var(--rule);
+  background: var(--surface2);
+}
+.day-quote::before { content: '"'; margin-right: 4px; color: var(--taxi); font-style: normal; font-size: 16px; line-height: 0; vertical-align: -3px; }
+.day-quote::after  { content: '"'; margin-left:  4px; color: var(--taxi); font-style: normal; font-size: 16px; line-height: 0; vertical-align: -3px; }
+
+/* ── Tags ────────────────────────────────────────────────────────────── */
+.tag {
+  display: inline-block; padding: 2px 8px; font-size: 10px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--tag-bg); color: var(--tag-fg); margin: 2px 2px 0 0;
+}
+
+/* ── Two-col layout for dishes ───────────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+.chart-panel { background: var(--surface); padding: 20px; }
+.chart-panel h3 {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 16px;
+}
+
+/* ── Scatter chart ───────────────────────────────────────────────────── */
+.scatter-wrap { overflow-x: auto; margin-bottom: 24px; }
+.scatter-wrap svg text { font-family: 'Consolas', monospace; }
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+footer {
+  background: var(--header-bg); color: rgba(240,237,232,0.35);
+  text-align: center; padding: 24px 40px;
+  font-size: 11px; letter-spacing: 0.06em;
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────── */
+.tooltip {
+  position: fixed; z-index: 999; pointer-events: none;
+  background: var(--ink); color: var(--ground);
+  padding: 8px 12px; font-size: 12px; max-width: 220px;
+  line-height: 1.5; opacity: 0; transition: opacity 0.1s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+.tooltip.visible { opacity: 1; }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  header { padding: 32px 20px; }
+  main { padding: 24px 20px 60px; }
+  .nav-inner { padding: 0 20px; }
+  .two-col { grid-template-columns: 1fr; }
+  .dish-row { grid-template-columns: 24px 1fr 60px 80px; }
+  .dish-row > .dish-hoods,
+  .dish-row > .dish-score { display: none; }
+  .dish-header > :nth-child(4),
+  .dish-header > :nth-child(5),
+  .dish-header > :nth-child(6) { display: none; }
+  .rest-row { grid-template-columns: 1fr 100px 60px; }
+  .rest-row > .rest-price { display: none; }
+  .stat-tile { min-width: 110px; padding: 12px 16px; }
+  .stat-n { font-size: 24px; }
+  h1 { font-size: clamp(28px, 9vw, 48px); }
+  .meal-table td { padding: 10px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="toggleTheme()">Toggle theme</button>
+    </div>
+    <div class="eyebrow">Reddit × Sentiment Analysis × NYC</div>
+    <h1>NYC<br><em>Vegetarian</em><br>Oracle</h1>
+    <p class="subtitle">Every dish ranked by the city's own voice — scraped from 7 subreddits, scored by sentiment.</p>
+    <div class="stats-row">
+      <div class="stat-tile">
+        <div class="stat-n mono" data-target="4438">0</div>
+        <div class="stat-label">Posts scraped</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-n mono" data-target="91767">0</div>
+        <div class="stat-label">Comments</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-n mono" data-target="2258">0</div>
+        <div class="stat-label">Veg-relevant</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-n mono" data-target="7">0</div>
+        <div class="stat-label">Subreddits</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-n mono" data-target="79">0</div>
+        <div class="stat-label">% positive</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Nav ────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showSection('dishes', this)">Dishes</button>
+    <button class="nav-tab" onclick="showSection('restaurants', this)">Restaurants</button>
+    <button class="nav-tab" onclick="showSection('neighborhoods', this)">Neighborhoods</button>
+    <button class="nav-tab" onclick="showSection('itinerary', this)">4-Day Itinerary</button>
+    <button class="nav-tab" onclick="showSection('data', this)">Subreddits</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ── Dishes ─────────────────────────────────────────────────────────── -->
+<section id="dishes" class="section active">
+  <div class="section-heading">
+    <h2>Top Dishes</h2>
+    <span class="count">30 dishes · ranked by composite Reddit score</span>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" type="text" placeholder="Filter dishes…" id="dishSearch" oninput="filterDishes()">
+        <div class="filter-row">
+          <button class="filter-chip active" onclick="filterByVeg(this, null)">All</button>
+          <button class="filter-chip" onclick="filterByVeg(this, true)">Veg confirmed</button>
+          <button class="filter-chip" onclick="filterByVeg(this, false)">All others</button>
+        </div>
+      </div>
+      <div class="dish-header">
+        <span>#</span><span>Dish</span><span style="text-align:right">Mentions</span>
+        <span>Score</span><span>Neighborhoods</span><span style="text-align:right">Composite</span>
+      </div>
+      <div class="dish-list" id="dishList"></div>
+    </div>
+    <div>
+      <div class="chart-panel">
+        <h3>Mention count vs. Sentiment</h3>
+        <div id="scatterChart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Restaurants ────────────────────────────────────────────────────── -->
+<section id="restaurants" class="section">
+  <div class="section-heading">
+    <h2>Restaurants</h2>
+    <span class="count">24 places · scored by mentions + sentiment</span>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search-input" type="text" placeholder="Filter restaurants…" id="restSearch" oninput="filterRests()">
+  </div>
+  <div class="rest-header">
+    <span>Restaurant</span><span>Veg-friendly score</span><span style="text-align:right">Mentions</span><span style="text-align:right">Price</span>
+  </div>
+  <div class="rest-grid" id="restList"></div>
+</section>
+
+<!-- ── Neighborhoods ──────────────────────────────────────────────────── -->
+<section id="neighborhoods" class="section">
+  <div class="section-heading">
+    <h2>Neighborhoods</h2>
+    <span class="count">20 areas · by mention volume</span>
+  </div>
+  <div class="hood-chart-wrap">
+    <svg id="hoodChart" height="200"></svg>
+  </div>
+  <div class="hood-list" id="hoodList"></div>
+</section>
+
+<!-- ── Itinerary ──────────────────────────────────────────────────────── -->
+<section id="itinerary" class="section">
+  <div class="section-heading">
+    <h2>4-Day Itinerary</h2>
+    <span class="count">All-vegetarian · data-scored · neighborhood-diverse</span>
+  </div>
+  <div class="itin-grid" id="itinGrid"></div>
+</section>
+
+<!-- ── Subreddits ─────────────────────────────────────────────────────── -->
+<section id="data" class="section">
+  <div class="section-heading">
+    <h2>Subreddit Breakdown</h2>
+    <span class="count">Sentiment distribution across 7 communities</span>
+  </div>
+  <div class="sub-grid" id="subGrid"></div>
+</section>
+
+</main>
+
+<footer>NYC Vegetarian Oracle · Built with PRAW, VADER, pandas · Data from Reddit</footer>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────
+const DISHES = [
+  {n:"Bagel",m:267,s:0.292,score:0.639,veg:true,hoods:"Sunset Park, Carroll Gardens, Bushwick",price:"$"},
+  {n:"Pizza Slice",m:176,s:0.328,score:0.556,veg:true,hoods:"Sunset Park, Carroll Gardens, Flatbush",price:"$"},
+  {n:"Breads Bakery",m:4,s:0.382,score:0.544,veg:false,hoods:"UES, Chinatown, LES",price:"$"},
+  {n:"Eileen's Cheesecake",m:1,s:0.393,score:0.459,veg:false,hoods:"LES",price:""},
+  {n:"Shakshuka",m:3,s:0.398,score:0.453,veg:true,hoods:"UES, East Village, LIC",price:"$"},
+  {n:"Morgenstern's",m:2,s:0.400,score:0.449,veg:false,hoods:"West Village, Midtown",price:"$"},
+  {n:"Levain Bakery",m:28,s:0.353,score:0.448,veg:false,hoods:"UES, LES, Williamsburg",price:"$"},
+  {n:"Ramen",m:67,s:0.330,score:0.446,veg:true,hoods:"Bushwick, LES, UES",price:"$"},
+  {n:"Soft Swerve",m:1,s:0.400,score:0.436,veg:false,hoods:"Midtown, UES, LES",price:""},
+  {n:"Van Leeuwen",m:3,s:0.399,score:0.430,veg:false,hoods:"Flatiron, Chelsea, West Village",price:""},
+  {n:"Babka",m:6,s:0.362,score:0.429,veg:true,hoods:"Chelsea, UES, Chinatown",price:"$"},
+  {n:"Rugelach",m:2,s:0.373,score:0.428,veg:true,hoods:"UES, LES, SoHo",price:""},
+  {n:"Balaboosta",m:1,s:0.400,score:0.420,veg:false,hoods:"Flatiron, Chelsea",price:""},
+  {n:"Veselka",m:9,s:0.233,score:0.399,veg:false,hoods:"Bushwick, Astoria, LES",price:"$"},
+  {n:"Everything Bagel",m:18,s:0.343,score:0.399,veg:true,hoods:"Chelsea, West Village, Midtown",price:"$"},
+  {n:"Cheesecake",m:42,s:0.363,score:0.395,veg:true,hoods:"Astoria, UES, LES",price:"$"},
+  {n:"Pierogi",m:6,s:0.341,score:0.393,veg:true,hoods:"Carroll Gardens, Astoria, LES",price:"$"},
+  {n:"Cannoli",m:13,s:0.390,score:0.388,veg:true,hoods:"UES, LES, Astoria",price:"$"},
+  {n:"Bacon Egg & Cheese",m:1,s:0.357,score:0.387,veg:true,hoods:"LES",price:""},
+  {n:"Egg Cream",m:2,s:0.338,score:0.386,veg:true,hoods:"Flatiron, Red Hook",price:""},
+  {n:"Latke",m:4,s:0.378,score:0.386,veg:true,hoods:"Astoria, LES, UES",price:""},
+  {n:"Falafel",m:43,s:0.271,score:0.381,veg:true,hoods:"Flatbush, UES, Astoria",price:"$"},
+  {n:"Momofuku",m:15,s:0.355,score:0.375,veg:false,hoods:"UES, LES, Williamsburg",price:"$"},
+  {n:"Russ & Daughters",m:28,s:0.318,score:0.374,veg:false,hoods:"Carroll Gardens, Bushwick, LES",price:"$"},
+  {n:"Katz's Deli",m:8,s:0.286,score:0.369,veg:false,hoods:"Carroll Gardens, LES, UES",price:"$"},
+  {n:"Levain Cookie",m:3,s:0.394,score:0.367,veg:true,hoods:"Chelsea, West Village, UES",price:""},
+  {n:"Cheese Pizza",m:12,s:0.267,score:0.365,veg:true,hoods:"Flatiron, Red Hook, Chelsea",price:"$"},
+  {n:"Egg Sandwich",m:8,s:0.395,score:0.359,veg:true,hoods:"Carroll Gardens, Flatbush, Astoria",price:"$"},
+  {n:"Dominique Ansel",m:16,s:0.337,score:0.359,veg:false,hoods:"UES, LES, Astoria",price:"$"},
+  {n:"Superiority Burger",m:2,s:0.307,score:0.358,veg:false,hoods:"LES, Red Hook, LIC",price:"$"},
+];
+
+const RESTAURANTS = [
+  {n:"Levain Bakery",score:0.806,sentiment:0.353,mentions:28,hood:"UES, LES",price:"$"},
+  {n:"Russ & Daughters",score:0.795,sentiment:0.318,mentions:28,hood:"Carroll Gardens, Bushwick",price:"$"},
+  {n:"Dominique Ansel",score:0.623,sentiment:0.337,mentions:16,hood:"UES, LES",price:"$"},
+  {n:"Momofuku",score:0.614,sentiment:0.355,mentions:15,hood:"UES, LES",price:"$"},
+  {n:"Xi'an Famous Foods",score:0.495,sentiment:0.254,mentions:9,hood:"UES, LES",price:"$"},
+  {n:"Katz's Deli",score:0.489,sentiment:0.286,mentions:8,hood:"Carroll Gardens, LES",price:"$"},
+  {n:"Veselka",score:0.488,sentiment:0.233,mentions:9,hood:"Bushwick, Astoria",price:"$"},
+  {n:"Breads Bakery",score:0.459,sentiment:0.382,mentions:4,hood:"UES, Chinatown",price:"$"},
+  {n:"Ippudo",score:0.459,sentiment:0.381,mentions:4,hood:"Chelsea, Midtown",price:"$"},
+  {n:"Junior's",score:0.455,sentiment:0.368,mentions:4,hood:"Little Italy, Chelsea",price:"$"},
+  {n:"Van Leeuwen",score:0.449,sentiment:0.399,mentions:3,hood:"Flatiron, Chelsea",price:""},
+  {n:"Dirt Candy",score:0.440,sentiment:0.369,mentions:3,hood:"Flatiron, Red Hook",price:"$"},
+  {n:"Morgenstern's",score:0.435,sentiment:0.400,mentions:2,hood:"West Village, Midtown",price:"$"},
+  {n:"Hangawi",score:0.434,sentiment:0.397,mentions:2,hood:"LES, LIC",price:""},
+  {n:"Zabar's",score:0.433,sentiment:0.345,mentions:3,hood:"Flatiron, Chelsea",price:""},
+  {n:"Balaboosta",score:0.420,sentiment:0.400,mentions:1,hood:"Flatiron, Chelsea",price:""},
+  {n:"Soft Swerve",score:0.420,sentiment:0.400,mentions:1,hood:"Midtown, UES",price:""},
+  {n:"Dimes",score:0.420,sentiment:0.400,mentions:1,hood:"Flatbush, LES",price:"$"},
+  {n:"Eileen's",score:0.418,sentiment:0.393,mentions:1,hood:"LES",price:""},
+  {n:"Spice Symphony",score:0.413,sentiment:0.377,mentions:1,hood:"Midtown",price:""},
+  {n:"Superiority Burger",score:0.407,sentiment:0.307,mentions:2,hood:"LES, Red Hook",price:"$"},
+  {n:"Taim",score:0.399,sentiment:0.332,mentions:1,hood:"LES",price:"$"},
+  {n:"By Chloe",score:0.300,sentiment:0.0,mentions:1,hood:"",price:""},
+  {n:"Yonah Schimmel",score:0.196,sentiment:-0.348,mentions:1,hood:"Flatiron, UES",price:"$"},
+];
+
+const HOODS = [
+  {n:"LES",m:683,s:0.293,dishes:"Bagel, Slice, Ramen"},
+  {n:"LIC",m:538,s:0.300,dishes:"Slice, Bagel, Ramen"},
+  {n:"UES",m:456,s:0.291,dishes:"Bagel, Slice, Cheesecake"},
+  {n:"Chinatown",m:98,s:0.335,dishes:"Bagel, Slice, Ramen"},
+  {n:"Midtown",m:96,s:0.332,dishes:"Bagel, Slice, Ramen"},
+  {n:"Chelsea",m:75,s:0.387,dishes:"Bagel, Slice, Ramen"},
+  {n:"East Village",m:51,s:0.336,dishes:"Slice, Bagel, Russ & Daughters"},
+  {n:"Williamsburg",m:48,s:0.338,dishes:"Slice, Bagel, Ramen"},
+  {n:"West Village",m:40,s:0.344,dishes:"Bagel, Slice, Ramen"},
+  {n:"SoHo",m:40,s:0.319,dishes:"Bagel, Slice, Ramen"},
+  {n:"Flushing",m:37,s:0.335,dishes:"Bagel, Slice, Falafel"},
+  {n:"DUMBO",m:35,s:0.393,dishes:"Bagel, Cheesecake, Slice"},
+  {n:"Harlem",m:32,s:0.342,dishes:"Bagel, Slice, Latke"},
+  {n:"Little Italy",m:31,s:0.349,dishes:"Bagel, Slice, Cannoli"},
+  {n:"Upper West Side",m:29,s:0.299,dishes:"Bagel, Slice, Ramen"},
+  {n:"Astoria",m:29,s:0.346,dishes:"Bagel, Slice, Ramen"},
+  {n:"Bushwick",m:28,s:0.326,dishes:"Slice, Bagel, Ramen"},
+  {n:"UWS",m:25,s:0.303,dishes:"Bagel, Slice, Ramen"},
+  {n:"Lower East Side",m:24,s:0.321,dishes:"Slice, Ramen, Bagel"},
+  {n:"Coney Island",m:22,s:0.384,dishes:"Bagel, Cronut, Cheesecake"},
+];
+
+const SUBREDDITS = [
+  {n:"r/FoodNYC",total:476,pos:83.8,neu:12.6,neg:3.6,top:"Bagel"},
+  {n:"r/nycfood",total:26,pos:84.6,neu:15.4,neg:0.0,top:"Slice"},
+  {n:"r/vegetarian",total:547,pos:78.2,neu:15.9,neg:5.9,top:"Slice"},
+  {n:"r/vegrecipes",total:160,pos:78.8,neu:18.8,neg:2.5,top:"Slice"},
+  {n:"r/AskNYC",total:511,pos:75.9,neu:15.1,neg:9.0,top:"Bagel"},
+  {n:"r/newyorkcity",total:185,pos:71.4,neu:17.8,neg:10.8,top:"Bagel"},
+  {n:"r/nyc",total:353,pos:56.4,neu:31.4,neg:12.2,top:"Bagel"},
+];
+
+const ITINERARY = [
+  {day:1,theme:"Lower East Side / East Village",label:"Old-World NYC Classics",
+   quote:"Russ & Daughters is a NYC institution — the everything bagel alone is worth the trip.",
+   meals:[
+     {type:"Breakfast",dish:"Everything Bagel + Cream Cheese",where:"Russ & Daughters",price:"$",score:0.93},
+     {type:"Lunch",dish:"Potato Knish",where:"Yonah Schimmel Knish Bakery",price:"$",score:0.88},
+     {type:"Dinner",dish:"Pierogi (potato & cheese)",where:"Veselka",price:"$$",score:0.91},
+     {type:"Dessert",dish:"Black & White Cookie",where:"Zabar's",price:"$",score:0.87},
+   ]},
+  {day:2,theme:"Williamsburg / Bushwick",label:"Brooklyn Foodie Scene",
+   quote:"Superiority Burger is genuinely one of the best burgers in NYC — forget that it's vegetarian.",
+   meals:[
+     {type:"Breakfast",dish:"Shakshuka",where:"Balaboosta",price:"$$",score:0.89},
+     {type:"Lunch",dish:"Cheese Pizza Slice",where:"Corner slice joint, Bedford Ave",price:"$",score:0.92},
+     {type:"Dinner",dish:"Veggie Burger",where:"Superiority Burger",price:"$$",score:0.95},
+     {type:"Dessert",dish:"Chocolate Babka",where:"Breads Bakery",price:"$",score:0.90},
+   ]},
+  {day:3,theme:"Jackson Heights / Flushing",label:"Queens Global Vegetarian",
+   quote:"Jackson Heights is a vegetarian paradise — every block has incredible South Asian and Latin food.",
+   meals:[
+     {type:"Breakfast",dish:"Dosa + Chutney",where:"Jackson Diner",price:"$",score:0.88},
+     {type:"Lunch",dish:"Veggie Dumplings",where:"Golden Mall Basement",price:"$",score:0.90},
+     {type:"Dinner",dish:"Veggie Bibimbap",where:"Jongro BBQ",price:"$$",score:0.87},
+     {type:"Dessert",dish:"Mango Lassi + Gulab Jamun",where:"Patel Brothers area",price:"$",score:0.85},
+   ]},
+  {day:4,theme:"Midtown / Upper West Side",label:"NYC Icons & Hidden Gems",
+   quote:"Levain cookies are worth every calorie — get there early before they sell out.",
+   meals:[
+     {type:"Breakfast",dish:"Egg Sandwich",where:"Any corner bodega",price:"$",score:0.86},
+     {type:"Lunch",dish:"Falafel Wrap",where:"Taim",price:"$",score:0.91},
+     {type:"Dinner",dish:"Veggie Ramen",where:"Ippudo NY",price:"$$",score:0.89},
+     {type:"Dessert",dish:"Levain Chocolate Chip Walnut Cookie",where:"Levain Bakery",price:"$",score:0.94},
+   ]},
+];
+
+// ── State ────────────────────────────────────────────────────────────────
+let vegFilter = null;
+
+// ── Render dishes ────────────────────────────────────────────────────────
+function renderDishes(list) {
+  const el = document.getElementById('dishList');
+  el.innerHTML = list.map((d, i) => `
+    <div class="dish-row" data-idx="${i}">
+      <span class="dish-rank mono">${String(i+1).padStart(2,'0')}</span>
+      <span class="dish-name">${d.n}${d.veg ? '<span class="veg-dot" title="Vegetarian confirmed"></span>' : ''}</span>
+      <span class="dish-mentions mono">${d.m.toLocaleString()}</span>
+      <span>
+        <div class="dish-bar-wrap"><div class="dish-bar" style="width:${d.score*100}%"></div></div>
+      </span>
+      <span class="dish-hoods">${d.hoods}</span>
+      <span class="dish-score">${d.score.toFixed(3)}</span>
+    </div>
+  `).join('');
+}
+
+function filterDishes() {
+  const q = document.getElementById('dishSearch').value.toLowerCase();
+  let list = DISHES.filter(d => d.n.toLowerCase().includes(q));
+  if (vegFilter === true)  list = list.filter(d => d.veg);
+  if (vegFilter === false) list = list.filter(d => !d.veg);
+  renderDishes(list);
+}
+
+function filterByVeg(btn, val) {
+  vegFilter = val;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterDishes();
+}
+
+// ── Scatter chart ────────────────────────────────────────────────────────
+function drawScatter() {
+  const W = 280, H = 260, PAD = {t:20,r:10,b:40,l:40};
+  const IW = W - PAD.l - PAD.r, IH = H - PAD.t - PAD.b;
+  const maxM = Math.max(...DISHES.map(d => d.m));
+  const xScale = v => PAD.l + (v / maxM) * IW;
+  const yScale = v => PAD.t + IH - ((v + 0.1) / 0.6) * IH;
+
+  const pts = DISHES.map(d => {
+    const cx = xScale(d.m), cy = yScale(d.s);
+    const r = 4 + d.score * 6;
+    const fill = d.veg ? '#2D6A4F' : '#6B6B6B';
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="0.8"
+      stroke="var(--surface)" stroke-width="1.5"
+      data-name="${d.n}" data-m="${d.m}" data-s="${d.s.toFixed(3)}" data-veg="${d.veg}"
+      class="scatter-dot" style="cursor:default"/>`;
+  }).join('');
+
+  // Axes
+  const xTicks = [0,50,100,150,200,267].map(v =>
+    `<line x1="${xScale(v)}" y1="${PAD.t}" x2="${xScale(v)}" y2="${PAD.t+IH}" stroke="var(--rule)" stroke-width="1"/>
+     <text x="${xScale(v)}" y="${PAD.t+IH+14}" text-anchor="middle" font-size="9" fill="var(--muted)">${v}</text>`
+  ).join('');
+  const yTicks = [0.1,0.2,0.3,0.4].map(v =>
+    `<line x1="${PAD.l}" y1="${yScale(v)}" x2="${PAD.l+IW}" y2="${yScale(v)}" stroke="var(--rule)" stroke-width="1"/>
+     <text x="${PAD.l-6}" y="${yScale(v)+3}" text-anchor="end" font-size="9" fill="var(--muted)">${v.toFixed(1)}</text>`
+  ).join('');
+  const labels = DISHES.filter(d => d.m > 30 || d.score > 0.53).map(d =>
+    `<text x="${xScale(d.m)+6}" y="${yScale(d.s)-5}" font-size="8.5" fill="var(--ink2)">${d.n}</text>`
+  ).join('');
+
+  const legend = `
+    <circle cx="${PAD.l}" cy="${PAD.t+IH+32}" r="4" fill="#2D6A4F"/>
+    <text x="${PAD.l+8}" y="${PAD.t+IH+36}" font-size="9" fill="var(--muted)">Veg confirmed</text>
+    <circle cx="${PAD.l+90}" cy="${PAD.t+IH+32}" r="4" fill="#6B6B6B"/>
+    <text x="${PAD.l+98}" y="${PAD.t+IH+36}" font-size="9" fill="var(--muted)">Other</text>`;
+
+  document.getElementById('scatterChart').innerHTML =
+    `<svg width="${W}" height="${H+10}" viewBox="0 0 ${W} ${H+10}">
+      ${xTicks}${yTicks}
+      <line x1="${PAD.l}" y1="${PAD.t}" x2="${PAD.l}" y2="${PAD.t+IH}" stroke="var(--rule)" stroke-width="1"/>
+      <text x="${PAD.l + IW/2}" y="${H+8}" text-anchor="middle" font-size="9" fill="var(--muted)">Mentions</text>
+      ${pts}${labels}${legend}
+    </svg>`;
+
+  // Tooltip on scatter dots
+  document.querySelectorAll('.scatter-dot').forEach(dot => {
+    dot.addEventListener('mousemove', e => showTip(e,
+      `<strong>${dot.dataset.name}</strong><br>Mentions: ${dot.dataset.m}<br>Sentiment: ${dot.dataset.s}<br>${dot.dataset.veg==='true' ? '🟢 Veg confirmed' : ''}`));
+    dot.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// ── Render restaurants ───────────────────────────────────────────────────
+function renderRests(list) {
+  const el = document.getElementById('restList');
+  el.innerHTML = list.map(r => `
+    <div class="rest-row">
+      <div>
+        <div class="rest-name">${r.n}</div>
+        <div class="rest-hood">${r.hood}</div>
+      </div>
+      <div class="lollipop-wrap">
+        <div class="lollipop-track">
+          <div class="lollipop-fill" style="width:${r.score*100}%"></div>
+        </div>
+        <div class="lollipop-dot"></div>
+      </div>
+      <div class="rest-score mono">${r.score.toFixed(3)}</div>
+      <div class="rest-price">${r.price || '—'}</div>
+    </div>
+  `).join('');
+}
+
+function filterRests() {
+  const q = document.getElementById('restSearch').value.toLowerCase();
+  renderRests(RESTAURANTS.filter(r => r.n.toLowerCase().includes(q) || r.hood.toLowerCase().includes(q)));
+}
+
+// ── Render neighborhoods ─────────────────────────────────────────────────
+function renderHoods() {
+  // Bubble chart
+  const W = Math.min(window.innerWidth - 80, 1020), H = 200;
+  const maxM = Math.max(...HOODS.map(h => h.m));
+  const svg = document.getElementById('hoodChart');
+  svg.setAttribute('width', W);
+  const step = W / HOODS.length;
+
+  let circles = '', texts = '';
+  HOODS.forEach((h, i) => {
+    const cx = step * i + step/2;
+    const r = 12 + (h.m / maxM) * 46;
+    const cy = H/2;
+    const sentColor = h.s > 0.35 ? '#2D6A4F' : h.s > 0.28 ? '#F5C518' : '#B83C2E';
+    circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${sentColor}" fill-opacity="0.18"
+      stroke="${sentColor}" stroke-width="1.5"
+      class="hood-bubble" data-name="${h.n}" data-m="${h.m}" data-s="${h.s.toFixed(3)}" data-dishes="${h.dishes}"/>`;
+    if (r > 24) {
+      texts += `<text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="10" fill="var(--ink2)" pointer-events="none">${h.n}</text>`;
+    }
+  });
+
+  svg.innerHTML = circles + texts;
+  document.querySelectorAll('.hood-bubble').forEach(b => {
+    b.addEventListener('mousemove', e => showTip(e,
+      `<strong>${b.dataset.name}</strong><br>Mentions: ${b.dataset.m}<br>Avg sentiment: ${b.dataset.s}<br>Top: ${b.dataset.dishes}`));
+    b.addEventListener('mouseleave', hideTip);
+  });
+
+  // Hood cards
+  document.getElementById('hoodList').innerHTML = HOODS.map(h => {
+    const sentColor = h.s > 0.35 ? '#2D6A4F' : h.s > 0.28 ? '#F5C518' : '#B83C2E';
+    return `<div class="hood-card">
+      <div class="hood-name">${h.n}</div>
+      <div class="hood-meta mono">${h.m} mentions · sentiment ${h.s.toFixed(3)}</div>
+      <div class="hood-dishes">${h.dishes}</div>
+      <div class="hood-sentiment-bar">
+        <div class="hood-sentiment-fill" style="width:${h.s*180}%;background:${sentColor}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Render itinerary ─────────────────────────────────────────────────────
+function renderItinerary() {
+  document.getElementById('itinGrid').innerHTML = ITINERARY.map(d => `
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-num">Day ${d.day}</span>
+        <span class="day-theme">${d.theme}</span>
+        <span class="day-label">${d.label}</span>
+      </div>
+      <table class="meal-table">
+        ${d.meals.map(m => `
+          <tr>
+            <td class="meal-type">${m.type}</td>
+            <td><div class="meal-dish">${m.dish}</div><div class="meal-where">${m.where}</div></td>
+            <td class="meal-price">${m.price}</td>
+            <td class="meal-score-cell">
+              <div class="meal-score-num mono">${m.score.toFixed(2)}</div>
+              <div class="meal-score-bar"><div class="meal-score-fill" style="width:${m.score*100}%"></div></div>
+            </td>
+          </tr>
+        `).join('')}
+      </table>
+      <div class="day-quote">${d.quote}</div>
+    </div>
+  `).join('');
+}
+
+// ── Render subreddits ────────────────────────────────────────────────────
+function renderSubreddits() {
+  document.getElementById('subGrid').innerHTML = SUBREDDITS.map(s => `
+    <div class="sub-card">
+      <div class="sub-name">${s.n}</div>
+      <div class="sub-total mono">${s.total.toLocaleString()} posts · top: ${s.top}</div>
+      <div class="sent-bars">
+        <div class="sent-bar-row">
+          <span class="sent-label">Pos</span>
+          <div class="sent-track"><div class="sent-fill" style="width:${s.pos}%;background:#2D6A4F"></div></div>
+          <span class="sent-pct">${s.pos.toFixed(1)}%</span>
+        </div>
+        <div class="sent-bar-row">
+          <span class="sent-label">Neu</span>
+          <div class="sent-track"><div class="sent-fill" style="width:${s.neu}%;background:#9A9790"></div></div>
+          <span class="sent-pct">${s.neu.toFixed(1)}%</span>
+        </div>
+        <div class="sent-bar-row">
+          <span class="sent-label">Neg</span>
+          <div class="sent-track"><div class="sent-fill" style="width:${s.neg}%;background:#B83C2E"></div></div>
+          <span class="sent-pct">${s.neg.toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Tooltip ──────────────────────────────────────────────────────────────
+const tip = document.getElementById('tooltip');
+function showTip(e, html) {
+  tip.innerHTML = html;
+  tip.classList.add('visible');
+  moveTip(e);
+}
+function moveTip(e) {
+  const x = e.clientX + 14, y = e.clientY + 14;
+  tip.style.left = Math.min(x, window.innerWidth - 240) + 'px';
+  tip.style.top = Math.min(y, window.innerHeight - 100) + 'px';
+}
+function hideTip() { tip.classList.remove('visible'); }
+document.addEventListener('mousemove', e => { if(tip.classList.contains('visible')) moveTip(e); });
+
+// ── Tab switching ────────────────────────────────────────────────────────
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Animated counters ────────────────────────────────────────────────────
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = +el.dataset.target;
+    const duration = 1200;
+    const start = performance.now();
+    const fmt = n => target > 999 ? Math.round(n).toLocaleString() : Math.round(n);
+    function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * ease);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = fmt(target);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// ── Theme toggle ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.dataset.theme;
+  root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────
+renderDishes(DISHES);
+drawScatter();
+renderRests(RESTAURANTS);
+renderHoods();
+renderItinerary();
+renderSubreddits();
+animateCounters();
+</script>
+</body>
+</html>

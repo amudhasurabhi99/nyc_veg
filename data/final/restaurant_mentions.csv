@@ -1,0 +1,25 @@
+restaurant_name,mention_count,avg_sentiment,neighborhood,price_signal,veg_friendly_score
+Levain Bakery,28,0.3527442857142857,"ues, les",$,0.8058232857142857
+Russ & Daughters,28,0.3176457142857143,"carroll gardens, bushwick",$,0.7952937142857144
+Dominique Ansel,16,0.336835,"ues, les",$,0.6232727222222222
+Momofuku,15,0.354712,"ues, les",$,0.6138210074074074
+Xi'an Famous Foods,9,0.25391555555555556,"ues, les",$,0.4946931851851851
+Katz's Deli,8,0.285765,"carroll gardens, les",$,0.4894332037037037
+Veselka,9,0.23298666666666668,"bushwick, astoria",$,0.4884145185185185
+Breads Bakery,4,0.38175,"ues, chinatown",$,0.45896944444444443
+Ippudo,4,0.38083,"chelsea, midtown",$,0.45869344444444443
+Junior's,4,0.36827,"little italy, chelsea",$,0.4549254444444444
+Van Leeuwen,3,0.3992533333333333,"flatiron, chelsea",,0.4494056296296296
+Dirt Candy,3,0.3694133333333333,"flatiron, red hook",$,0.44045362962962964
+Morgenstern's,2,0.39976,"west village, midtown",$,0.43474281481481486
+Hangawi,2,0.39662,"les, lic",,0.4338008148148148
+Zabar's,3,0.3447466666666667,"flatiron, chelsea",,0.4330536296296296
+Balaboosta,1,0.39984,"flatiron, chelsea",,0.419952
+Soft Swerve,1,0.39976,"midtown, ues",,0.419928
+Dimes,1,0.39972,"flatbush, les",$,0.419916
+Eileen's,1,0.3928,les,,0.41784
+Spice Symphony,1,0.37692,midtown,,0.41307599999999994
+Superiority Burger,2,0.30684,"les, red hook",$,0.40686681481481485
+Taim,1,0.3316,les,$,0.39947999999999995
+By Chloe,1,0.0,,,0.3
+Yonah Schimmel,1,-0.34776,"flatiron, upper east side",$,0.19567199999999998
