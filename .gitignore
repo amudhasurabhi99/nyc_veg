@@ -7,3 +7,4 @@ data/processed/
 data/final/*.png
 data/final/*.html
 checkpoint_*.json
+.vercel
